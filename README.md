@@ -1,0 +1,51 @@
+# DMX – Landing page thu thập khách hàng điện máy
+
+Bản mobile-first, không có giỏ hàng/thanh toán. Luồng: chọn danh mục → câu hỏi theo ngành hàng → thông tin liên hệ/địa chỉ → gửi yêu cầu. Backend: Cloudflare Pages Function → Google Apps Script → Google Sheets; Telegram thông báo là tùy chọn.
+
+## 1) Chạy thử trên máy tính
+
+- Mở `index.html` trực tiếp hoặc chạy một web server tĩnh (khuyến nghị).
+- Mặc định `config.js` đặt `DEMO_MODE: true`. Form chỉ kiểm tra dữ liệu và hiển thị mã DEMO; **không gửi/lưu dữ liệu thật**.
+- Muốn kiểm tra backend: cài Node.js 20+, mở Terminal tại thư mục này, chạy `npm run check`.
+
+## 2) Tạo Google Sheet
+
+1. Tạo một Google Sheets mới, đặt tên ví dụ `DMX Leads`.
+2. Sao chép ID nằm giữa `/d/` và `/edit` trong URL.
+3. Vào https://script.google.com/ → New project.
+4. Mở `google-apps-script/Code.gs`, sao chép toàn bộ nội dung vào `Code.gs`.
+5. Trong Apps Script → Project Settings → Script Properties, thêm:
+   - `SPREADSHEET_ID`: ID Google Sheets vừa tạo.
+   - `TELEGRAM_BOT_TOKEN`: token bot (không bắt buộc).
+   - `TELEGRAM_CHAT_ID`: chat ID/group ID (không bắt buộc).
+6. Deploy → New deployment → loại Web app.
+7. Execute as: Me. Who has access: Anyone (nếu tài khoản/Workspace cho phép). Cấp quyền truy cập Sheet khi được hỏi.
+8. Deploy và sao chép URL có đuôi `/exec`.
+
+## 3) Deploy lên Cloudflare Pages
+
+1. Đăng nhập https://dash.cloudflare.com/.
+2. Workers & Pages → Create → Pages → Direct Upload (hoặc kết nối Git repository).
+3. Tải lên toàn bộ nội dung thư mục này. Giữ nguyên thư mục `functions/api/lead.js` để Cloudflare nhận diện Pages Function. Nếu Direct Upload không nhận Functions từ ZIP trong giao diện của bạn, kết nối Git repository để deploy project có thư mục `functions/`.
+4. Vào Pages project → Settings → Variables and Secrets → Production, thêm biến `GOOGLE_SCRIPT_URL` với URL `/exec` của Apps Script.
+5. Deploy lại.
+6. Sửa `config.js`: đặt `DEMO_MODE: false`. Commit/publish lại.
+7. Mở `https://TEN-DU-AN.pages.dev`, gửi thử form và kiểm tra Google Sheets + Telegram.
+
+**Quan trọng:** Không đưa `GOOGLE_SCRIPT_URL` bí mật (URL này cũng không phải khóa xác thực) hay Telegram token vào `config.js`. Telegram token chỉ lưu trong Script Properties. Apps Script web app phải cho phép Cloudflare gọi; chỉ cấp quyền truy cập cần thiết.
+
+## 4) Cấu hình thương hiệu
+
+- Thay hotline mẫu `1900000000` trong `index.html` và `config.js` bằng hotline thực tế.
+- Thay chữ DMX và nội dung giới thiệu theo thương hiệu/đơn vị mà bạn có quyền sử dụng. Không dùng logo chính thức nếu chưa được phép.
+- Rà soát thông báo quyền riêng tư, mục đích xử lý dữ liệu và thời hạn lưu dữ liệu trước khi thu thập thông tin khách hàng thật.
+
+## 5) Địa chỉ
+
+Tỉnh/thành phố là danh sách chọn sẵn; xã/phường là ô nhập để tránh phụ thuộc một API địa giới bên ngoài có thể thay đổi. Khách nhập tên xã/phường theo địa chỉ hiện hành. Thôn/xóm/khu phố và địa chỉ chi tiết là ô nhập tự do.
+
+## 6) Kiểm thử
+
+Chạy `npm run check`. Bộ test tự động kiểm tra cú pháp JS và API: JSON lỗi, thiếu trường, số điện thoại sai, thiếu đồng ý, backend chưa cấu hình, honeypot, và luồng gọi Apps Script thành công giả lập.
+
+Các kiểm tra tích hợp vẫn phải thực hiện trên môi trường của bạn: quyền Apps Script, ghi Google Sheets thật, Telegram thật, HTTPS/đường dẫn Cloudflare, kiểm thử trên iPhone/Android và quy trình xử lý dữ liệu. Bộ test tự động không thể chứng minh các tài khoản bên ngoài đã được cấu hình đúng.

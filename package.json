@@ -1,0 +1,9 @@
+{
+  "name": "dmx-lead-landing-page",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check app.js && node --check config.js && node --check functions/api/lead.js && node --test tests/*.test.js"
+  }
+}
