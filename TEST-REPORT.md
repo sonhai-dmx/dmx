@@ -2,12 +2,14 @@
 
 ## Thay đổi đã thực hiện
 - Tỉnh/thành phố vẫn là trường bắt buộc.
-- Xã/phường, thôn/xóm và địa chỉ chi tiết là tùy chọn ở giao diện.
+- Xã/phường được chọn từ danh sách mới, tự lọc theo tỉnh/thành; xã/phường và địa chỉ chi tiết vẫn tùy chọn.
+- Danh mục địa chỉ tĩnh gồm 34 tỉnh/thành và 3.321 xã/phường/đặc khu trong `vietnam-admin-units.json`; mã xã giữ dạng chuỗi 5 chữ số.
+- Đã bỏ trường thôn/xóm/khu phố khỏi giao diện để form gọn hơn; backend vẫn giữ cột cũ với giá trị rỗng.
 - Bỏ trạng thái đồng ý được tick sẵn; khách phải chủ động tích chọn.
 - Frontend không còn chặn gửi khi xã/phường hoặc địa chỉ chi tiết để trống.
 - Cloudflare Pages Function và Google Apps Script chỉ bắt buộc category, name, phone, province; vẫn giữ các cột địa chỉ cũ để tương thích dữ liệu.
 - Chuẩn hóa ward/address thiếu thành chuỗi rỗng trước khi chuyển tiếp.
-- Thêm kiểm thử API cho tỉnh/thành bắt buộc, địa chỉ tùy chọn và lead cũ vẫn có ward/address.
+- Thêm kiểm thử API và kiểm tra dữ liệu danh mục: số lượng tỉnh/xã, mã duy nhất, quan hệ tỉnh-xã và dữ liệu mẫu Hà Nội.
 
 ## Kiểm thử tự động
 Bộ test `tests/lead-api.test.js` bao gồm:
@@ -30,6 +32,11 @@ Bộ test `tests/lead-api.test.js` bao gồm:
 - Chưa kiểm tra DNS/domain, HTTPS và biến môi trường Cloudflare.
 - Cần UAT trên iPhone/Android và kiểm tra toàn bộ hành trình gửi lead.
 - Chưa triển khai production và chưa merge vào main.
+
+## Nguồn danh mục địa chỉ
+- Địa Chỉ Việt, dữ liệu mở đơn vị hành chính (CC BY 4.0), bản dựng 02/11/2026, dữ liệu theo văn bản đến 20/09/2026: https://diachiviet.com/du-lieu-mo/.
+- Tên/mã 34 tỉnh được đối chiếu theo danh mục công bố trên Cổng Thông tin Chính phủ: https://xaydungchinhsach.chinhphu.vn/bang-danh-muc-va-ma-so-cua-34-tinh-thanh-moi-cac-don-vi-hanh-chinh-cap-xa-moi-11925070418263625.htm.
+- Nguồn dữ liệu hành chính chính thức để tra cứu/đối chiếu: https://danhmuchanhchinh.nso.gov.vn/.
 
 ## Lưu ý
 Giữ nguyên cấu trúc 18 cột hiện tại của Google Sheets để không làm hỏng dữ liệu cũ. Các trường ward, hamlet, address được ghi rỗng nếu khách không cung cấp.
