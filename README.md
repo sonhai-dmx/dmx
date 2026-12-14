@@ -56,3 +56,32 @@ Bản mobile-first, không có giỏ hàng/thanh toán. Luồng: chọn danh m�
 Chạy `npm run check`. Bộ test tự động kiểm tra cú pháp JS và API: JSON lỗi, thiếu trường, số điện thoại sai, thiếu đồng ý, backend chưa cấu hình, honeypot, và luồng gọi Apps Script thành công giả lập.
 
 Các kiểm tra tích hợp vẫn phải thực hiện trên môi trường của bạn: quyền Apps Script, ghi Google Sheets thật, Telegram thật, HTTPS/đường dẫn Cloudflare, kiểm thử trên iPhone/Android và quy trình xử lý dữ liệu. Bộ test tự động không thể chứng minh các tài khoản bên ngoài đã được cấu hình đúng.
+
+
+## 7) Preview DMX Balanced v2 và dashboard chủ sở hữu
+
+Nhánh triển khai: `feature/dmx-balanced-v2`. Cloudflare Pages tạo Preview từ nhánh nếu Git integration đang bật; không merge vào `main` và không deploy Production từ nhánh này.
+
+### Biến môi trường Cloudflare Pages (Preview)
+
+- `GOOGLE_SCRIPT_URL`: URL Web App Apps Script hiện dùng.
+- `DMX_ADMIN_API_SECRET`: chuỗi bí mật dài, ngẫu nhiên; phải trùng với Script Property `DMX_ADMIN_API_SECRET` trong Apps Script.
+- `CF_ACCESS_TEAM_DOMAIN`: tên miền team Cloudflare Access, ví dụ `ten-team.cloudflareaccess.com`.
+- `CF_ACCESS_AUD`: Application Audience (AUD) Tag của ứng dụng Access bảo vệ DMX Admin.
+- `DMX_ADMIN_EMAILS`: danh sách email chủ sở hữu được phép, phân cách bằng dấu phẩy.
+- Tuỳ chọn `DMX_RATE_LIMITER`: Cloudflare Rate Limiting binding; nếu cấu hình, API lead sẽ dùng binding để hạn chế gửi liên tục.
+
+### Bật dashboard owner-only
+
+1. Tạo Cloudflare Zero Trust Access Application loại Self-hosted, hostname Preview và path `/admin.html*` cùng `/api/admin/*` (hoặc bảo vệ toàn bộ hostname Preview).
+2. Tạo policy Allow chỉ chứa email chủ sở hữu. Không dùng policy Allow Everyone.
+3. Đặt các biến môi trường Preview nêu trên; không đặt secret vào `config.js` hay HTML.
+4. Trong Apps Script → Project Settings → Script Properties, thêm `DMX_ADMIN_API_SECRET` cùng giá trị với Cloudflare.
+5. Deploy phiên bản Apps Script đã cập nhật và kiểm tra quyền truy cập Google Sheet.
+6. Mở `/admin.html` trên hostname Preview sau khi đăng nhập Cloudflare Access.
+
+Các endpoint quản trị tự xác minh chữ ký JWT Cloudflare Access, audience, issuer, thời hạn và email allowlist; Apps Script còn kiểm tra secret dùng giữa máy chủ. Nếu thiếu cấu hình, dashboard sẽ từ chối truy cập thay vì mở dữ liệu công khai.
+
+### Luồng gửi lead
+
+Trình duyệt chỉ gọi `/api/lead`; Cloudflare Pages Function xác thực, giới hạn payload và chuyển tiếp tới Apps Script. Không gọi Apps Script trực tiếp từ trình duyệt. Dữ liệu mã tỉnh/xã được lưu bổ sung ở các cột mới, không thay đổi 18 cột cũ.
