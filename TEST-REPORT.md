@@ -40,3 +40,16 @@ Bộ test `tests/lead-api.test.js` bao gồm:
 
 ## Lưu ý
 Giữ nguyên cấu trúc 18 cột hiện tại của Google Sheets để không làm hỏng dữ liệu cũ. Các trường ward, hamlet, address được ghi rỗng nếu khách không cung cấp.
+
+
+## Bản nâng cấp Balanced v2 (Preview)
+
+- Frontend gửi lead qua cùng origin `/api/lead`, không gọi Apps Script trực tiếp.
+- Có timeout khi gửi và reset đầy đủ trạng thái tỉnh/xã khi tạo yêu cầu mới.
+- API giới hạn payload 16 KB, allowlist danh mục, chuẩn hóa và giới hạn trường dữ liệu; hỗ trợ Cloudflare Rate Limiting binding nếu cấu hình.
+- Lưu mã tỉnh và mã xã/phường song song với tên để đối soát.
+- Dashboard owner-only gồm tìm kiếm, lọc, thống kê, trạng thái chăm sóc, lịch gọi lại và ghi chú nội bộ.
+- API dashboard xác minh Cloudflare Access JWT và email allowlist; Apps Script kiểm tra shared secret trước thao tác đọc/cập nhật.
+- Chưa xác nhận chạy test Node thực tế trong môi trường công cụ; workflow CI được bổ sung để chạy `npm run check` khi push.
+- Chưa cấu hình Cloudflare Access, biến môi trường Preview hoặc Script Property; dashboard sẽ trả lỗi cấu hình và không hiển thị dữ liệu cho đến khi hoàn tất.
+- Không merge main và không thay đổi Production.
