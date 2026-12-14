@@ -71,20 +71,156 @@
 
   const provinceSelect = $('#province');
   const wardSelect = $('#ward');
+  const provinceOptions = $('#provinceOptions');
+  const wardOptions = $('#wardOptions');
   const wardsByProvince = new Map();
   let addressDirectory = null;
+  let provinceItems = [];
+  let wardItems = [];
+  let provinceActiveIndex = -1;
+  let wardActiveIndex = -1;
 
-  provinceSelect.disabled = true;
-  wardSelect.disabled = true;
-
-  function resetWardOptions(message) {
-    wardSelect.replaceChildren();
-    const placeholder = document.createElement('option');
-    placeholder.value = '';
-    placeholder.textContent = message;
-    wardSelect.append(placeholder);
-    wardSelect.value = '';
+  function normalizeSearch(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLocaleLowerCase('vi')
+      .trim();
   }
+
+  function closeList(input, list) {
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
+
+  function renderSearchResults(input, list, items, activeIndex, onChoose, emptyText) {
+    list.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'search-empty';
+      empty.textContent = emptyText;
+      list.append(empty);
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      return;
+    }
+
+    items.slice(0, 80).forEach((item, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'search-option' + (index === activeIndex ? ' active' : '');
+      button.id = list.id + '-option-' + index;
+      button.setAttribute('role', 'option');
+      button.setAttribute('aria-selected', index === activeIndex ? 'true' : 'false');
+      button.textContent = item.name;
+      button.addEventListener('click', () => onChoose(item));
+      list.append(button);
+    });
+
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  function filterItems(items, query) {
+    const needle = normalizeSearch(query);
+    if (!needle) return items;
+    return items.filter(item => normalizeSearch(item.name).includes(needle));
+  }
+
+  function selectProvince(item) {
+    provinceSelect.value = item.name;
+    closeList(provinceSelect, provinceOptions);
+    wardSelect.value = '';
+    wardSelect.disabled = false;
+    wardSelect.placeholder = 'Tìm xã / phường...';
+    wardItems = (wardsByProvince.get(item.code) || [])
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+    wardSelect.disabled = false;
+    wardSelect.placeholder = 'Tìm trong ' + item.name + '...';
+    wardOptions.replaceChildren();
+    closeList(wardSelect, wardOptions);
+  }
+
+  function selectWard(item) {
+    wardSelect.value = item.name;
+    closeList(wardSelect, wardOptions);
+  }
+
+  function moveActive(input, list, items, activeIndex, delta, onChoose, emptyText) {
+    if (!items.length) return activeIndex;
+    const next = Math.max(0, Math.min(items.length - 1, activeIndex + delta));
+    renderSearchResults(input, list, items, next, onChoose, emptyText);
+    const option = list.querySelectorAll('.search-option')[next];
+    if (option) {
+      input.setAttribute('aria-activedescendant', option.id);
+      option.scrollIntoView({ block: 'nearest' });
+    }
+    return next;
+  }
+
+  provinceSelect.addEventListener('focus', () => {
+    provinceActiveIndex = -1;
+    renderSearchResults(provinceSelect, provinceOptions, filterItems(provinceItems, provinceSelect.value), provinceActiveIndex, selectProvince, 'Không tìm thấy tỉnh/thành phố.');
+  });
+  provinceSelect.addEventListener('input', () => {
+    provinceActiveIndex = -1;
+    provinceSelect.value = provinceSelect.value;
+    wardSelect.value = '';
+    wardSelect.disabled = true;
+    wardSelect.placeholder = 'Chọn tỉnh trước...';
+    wardItems = [];
+    closeList(wardSelect, wardOptions);
+    renderSearchResults(provinceSelect, provinceOptions, filterItems(provinceItems, provinceSelect.value), provinceActiveIndex, selectProvince, 'Không tìm thấy tỉnh/thành phố.');
+  });
+  provinceSelect.addEventListener('keydown', event => {
+    const matches = filterItems(provinceItems, provinceSelect.value);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      provinceActiveIndex = moveActive(provinceSelect, provinceOptions, matches, provinceActiveIndex, 1, selectProvince, 'Không tìm thấy tỉnh/thành phố.');
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      provinceActiveIndex = moveActive(provinceSelect, provinceOptions, matches, provinceActiveIndex, -1, selectProvince, 'Không tìm thấy tỉnh/thành phố.');
+    } else if (event.key === 'Enter' && provinceActiveIndex >= 0 && matches[provinceActiveIndex]) {
+      event.preventDefault();
+      selectProvince(matches[provinceActiveIndex]);
+    } else if (event.key === 'Escape') {
+      closeList(provinceSelect, provinceOptions);
+    }
+  });
+
+  wardSelect.addEventListener('focus', () => {
+    if (wardSelect.disabled) return;
+    wardActiveIndex = -1;
+    renderSearchResults(wardSelect, wardOptions, filterItems(wardItems, wardSelect.value), wardActiveIndex, selectWard, 'Không tìm thấy xã/phường.');
+  });
+  wardSelect.addEventListener('input', () => {
+    wardActiveIndex = -1;
+    renderSearchResults(wardSelect, wardOptions, filterItems(wardItems, wardSelect.value), wardActiveIndex, selectWard, 'Không tìm thấy xã/phường.');
+  });
+  wardSelect.addEventListener('keydown', event => {
+    const matches = filterItems(wardItems, wardSelect.value);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      wardActiveIndex = moveActive(wardSelect, wardOptions, matches, wardActiveIndex, 1, selectWard, 'Không tìm thấy xã/phường.');
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      wardActiveIndex = moveActive(wardSelect, wardOptions, matches, wardActiveIndex, -1, selectWard, 'Không tìm thấy xã/phường.');
+    } else if (event.key === 'Enter' && wardActiveIndex >= 0 && matches[wardActiveIndex]) {
+      event.preventDefault();
+      selectWard(matches[wardActiveIndex]);
+    } else if (event.key === 'Escape') {
+      closeList(wardSelect, wardOptions);
+    }
+  });
+
+  document.addEventListener('click', event => {
+    if (!$('#provincePicker').contains(event.target)) closeList(provinceSelect, provinceOptions);
+    if (!$('#wardPicker').contains(event.target)) closeList(wardSelect, wardOptions);
+  });
 
   fetch('vietnam-admin-units.json', { cache: 'force-cache' })
     .then(response => {
@@ -95,59 +231,23 @@
       if (!Array.isArray(directory.provinces) || !Array.isArray(directory.wards)) {
         throw new Error('Danh mục địa chỉ không đúng định dạng.');
       }
-
       addressDirectory = directory;
+      provinceItems = directory.provinces
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
       directory.wards.forEach(item => {
         if (!wardsByProvince.has(item.provinceCode)) wardsByProvince.set(item.provinceCode, []);
         wardsByProvince.get(item.provinceCode).push(item);
       });
-
-      directory.provinces
-        .slice()
-        .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
-        .forEach(item => {
-          const option = document.createElement('option');
-          option.value = item.name;
-          option.textContent = item.name;
-          option.dataset.code = item.code;
-          provinceSelect.append(option);
-        });
-
       provinceSelect.disabled = false;
-      resetWardOptions('Chọn xã/phường (không bắt buộc)');
+      provinceSelect.placeholder = 'Tìm tỉnh / thành phố...';
+      wardSelect.disabled = true;
+      wardSelect.placeholder = 'Chọn tỉnh trước...';
     })
     .catch(() => {
-      resetWardOptions('Danh mục địa chỉ chưa tải được');
-      const option = document.createElement('option');
-      option.value = '';
-      option.textContent = 'Vui lòng tải lại trang';
-      wardSelect.append(option);
+      provinceSelect.placeholder = 'Không tải được danh mục địa chỉ';
+      wardSelect.placeholder = 'Vui lòng tải lại trang';
     });
-
-  provinceSelect.addEventListener('change', () => {
-    const selected = provinceSelect.selectedOptions[0];
-    const provinceCode = selected && selected.dataset.code;
-    resetWardOptions(provinceCode ? 'Chọn xã/phường (không bắt buộc)' : 'Chọn tỉnh/thành phố trước');
-
-    if (!provinceCode || !addressDirectory) {
-      wardSelect.disabled = true;
-      return;
-    }
-
-    const options = (wardsByProvince.get(provinceCode) || [])
-      .slice()
-      .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
-
-    options.forEach(item => {
-      const option = document.createElement('option');
-      option.value = item.name;
-      option.textContent = item.name;
-      option.dataset.code = item.code;
-      wardSelect.append(option);
-    });
-
-    wardSelect.disabled = false;
-  });
 
   function renderQuestions() {
     const target = $('#dynamicQuestions');
