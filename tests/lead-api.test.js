@@ -108,3 +108,28 @@ test('passes validated lead to Apps Script and returns reference', async () => {
     globalThis.fetch = old;
   }
 });
+
+test('rejects unknown product categories', async () => {
+  const r = await onRequestPost({ request: req({ ...valid, category: 'script' }), env: {} });
+  assert.equal(r.status, 400);
+});
+
+test('rejects oversized payloads', async () => {
+  const r = await onRequestPost({
+    request: new Request('https://x/api/lead', { method: 'POST', body: JSON.stringify({ ...valid, note: 'x'.repeat(17000) }) }),
+    env: {}
+  });
+  assert.equal(r.status, 413);
+});
+
+test('does not report success when Apps Script rejects the lead', async () => {
+  const old = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ ok: false, error: 'sheet unavailable' }), {
+    status: 200, headers: { 'content-type': 'application/json' }
+  });
+  try {
+    const r = await onRequestPost({ request: req(valid), env: { GOOGLE_SCRIPT_URL: 'https://script.google.com/macros/s/test/exec' } });
+    assert.equal(r.status, 502);
+    assert.equal((await r.json()).ok, false);
+  } finally { globalThis.fetch = old; }
+});
