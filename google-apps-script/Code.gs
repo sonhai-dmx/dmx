@@ -19,9 +19,10 @@ function doPost(e) {
     if (!spreadsheetId) throw new Error('Chưa cấu hình SPREADSHEET_ID.');
     var ss = SpreadsheetApp.openById(spreadsheetId);
     var sheet = ss.getSheetByName('Leads') || ss.insertSheet('Leads');
-    if (sheet.getLastRow() === 0) sheet.appendRow(['Mã yêu cầu','Thời gian','Danh mục','Nhu cầu chi tiết','Ngân sách','Mục đích','Thời gian mua','Thương hiệu','Ưu tiên','Họ tên','Điện thoại','Tỉnh/thành','Xã/phường','Thôn/xóm','Địa chỉ','Ghi chú','Nguồn','UTM']);
+    if (sheet.getLastRow() === 0) sheet.appendRow(['Mã yêu cầu','Thời gian','Danh mục','Nhu cầu chi tiết','Ngân sách','Mục đích','Thời gian mua','Thương hiệu','Ưu tiên','Họ tên','Điện thoại','Tỉnh/thành','Xã/phường','Thôn/xóm','Địa chỉ','Ghi chú','Nguồn','UTM','Mã tỉnh','Mã xã/phường']);
+    ensureAddressCodeColumns_(sheet);
     var reference = 'DMX-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss') + '-' + Math.floor(100 + Math.random()*900);
-    var row = [reference,new Date(),safeCell_(data.category_label||data.category),JSON.stringify(data.specs||{}),safeCell_(data.budget||''),safeCell_(data.purpose||''),safeCell_(data.purchase_time||''),safeCell_(data.brand||''),(data.priorities||[]).join(', '),safeCell_(data.name),safeCell_(data.phone),safeCell_(data.province),safeCell_(data.ward||''),'',safeCell_(data.address||''),safeCell_(data.note||''),safeCell_(data.source||''),JSON.stringify(data.utm||{})];
+    var row = [reference,new Date(),safeCell_(data.category_label||data.category),JSON.stringify(data.specs||{}),safeCell_(data.budget||''),safeCell_(data.purpose||''),safeCell_(data.purchase_time||''),safeCell_(data.brand||''),(data.priorities||[]).join(', '),safeCell_(data.name),safeCell_(data.phone),safeCell_(data.province),safeCell_(data.ward||''),'',safeCell_(data.address||''),safeCell_(data.note||''),safeCell_(data.source||''),JSON.stringify(data.utm||{}),safeCell_(data.province_code||''),safeCell_(data.ward_code||'')];
     sheet.appendRow(row);
     sendTelegram_(props, reference, data);
     return output_({ok:true,reference:reference});
@@ -120,4 +121,11 @@ function adminUpdate_(data) {
 function safeCell_(value) {
   var s = String(value == null ? '' : value);
   return /^[=+@\\-]/.test(s) ? "'" + s : s;
+}
+
+function ensureAddressCodeColumns_(sheet) {
+  var headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 18)).getValues()[0];
+  [['Mã tỉnh',19],['Mã xã/phường',20]].forEach(function(item) {
+    if (headers.indexOf(item[0]) === -1) sheet.getRange(1, item[1]).setValue(item[0]);
+  });
 }
