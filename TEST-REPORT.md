@@ -50,6 +50,13 @@ Giữ nguyên cấu trúc 18 cột hiện tại của Google Sheets để không
 - Lưu mã tỉnh và mã xã/phường song song với tên để đối soát.
 - Dashboard owner-only gồm tìm kiếm, lọc, thống kê, trạng thái chăm sóc, lịch gọi lại và ghi chú nội bộ.
 - API dashboard xác minh Cloudflare Access JWT và email allowlist; Apps Script kiểm tra shared secret trước thao tác đọc/cập nhật.
-- Chưa xác nhận chạy test Node thực tế trong môi trường công cụ; workflow CI được bổ sung để chạy `npm run check` khi push.
+- GitHub Actions `DMX checks` đã chạy thành công trên commit Preview `3472c605f4a98ee30cbd4a0baf9cc1b465125b7d`: cú pháp JS và toàn bộ test Node đều PASS.
 - Chưa cấu hình Cloudflare Access, biến môi trường Preview hoặc Script Property; dashboard sẽ trả lỗi cấu hình và không hiển thị dữ liệu cho đến khi hoàn tất.
 - Không merge main và không thay đổi Production.
+
+
+## Điều kiện trước khi kiểm thử Preview có dữ liệu
+- Cần cấu hình một Google Sheet + Apps Script staging riêng; tuyệt đối không trỏ Preview về Sheet khách hàng Production.
+- Cần cấu hình Cloudflare Access application và email owner allowlist.
+- Cần thêm WAF Rate Limiting Rule hoặc binding `DMX_RATE_LIMITER` trước khi công khai form.
+- Cần kiểm thử trực tiếp trên thiết bị di động, gửi lead giả, xác minh dữ liệu Sheet staging và thử chặn truy cập dashboard bằng tài khoản không được phép.
