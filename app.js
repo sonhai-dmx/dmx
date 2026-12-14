@@ -438,17 +438,6 @@
       $('#next1').disabled = false;
     });
   });
-
-  const requestedCategory = new URLSearchParams(location.search).get("category") || $("#categoryGrid").dataset.prefillCategory || "";
-  if (requestedCategory && categories[requestedCategory]) {
-    const categoryButton = $("#categoryGrid .category[data-category=\"" + requestedCategory + "\"]");
-    if (categoryButton) {
-      categoryButton.classList.add("selected");
-      selectedCategory = requestedCategory;
-      $("#next1").disabled = false;
-    }
-  }
-
   $('#next1').addEventListener('click', () => {
     if (!selectedCategory) return;
 
