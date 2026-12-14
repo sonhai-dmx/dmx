@@ -1,19 +1,35 @@
-# Báo cáo kiểm thử source DMX
+# Báo cáo kiểm thử source DMX – feature/dmx-balanced
 
-## Phạm vi kiểm thử tự động
-- Cú pháp `app.js`, `config.js`, Cloudflare Pages Function.
-- API từ chối JSON lỗi, thiếu trường bắt buộc, số điện thoại sai, thiếu consent.
-- API trả 503 khi chưa cấu hình Google Apps Script.
+## Thay đổi đã thực hiện
+- Tỉnh/thành phố vẫn là trường bắt buộc.
+- Xã/phường, thôn/xóm và địa chỉ chi tiết là tùy chọn ở giao diện.
+- Bỏ trạng thái đồng ý được tick sẵn; khách phải chủ động tích chọn.
+- Frontend không còn chặn gửi khi xã/phường hoặc địa chỉ chi tiết để trống.
+- Cloudflare Pages Function và Google Apps Script chỉ bắt buộc category, name, phone, province; vẫn giữ các cột địa chỉ cũ để tương thích dữ liệu.
+- Chuẩn hóa ward/address thiếu thành chuỗi rỗng trước khi chuyển tiếp.
+- Thêm kiểm thử API cho tỉnh/thành bắt buộc, địa chỉ tùy chọn và lead cũ vẫn có ward/address.
+
+## Kiểm thử tự động
+Bộ test `tests/lead-api.test.js` bao gồm:
+- JSON sai định dạng.
+- Thiếu trường bắt buộc.
+- Thiếu tỉnh/thành phố.
+- Số điện thoại không hợp lệ.
+- Thiếu consent.
+- Ward và địa chỉ chi tiết để trống vẫn được chấp nhận.
+- Lead cũ có ward/address vẫn được chấp nhận.
+- Backend chưa cấu hình trả 503.
 - Honeypot không tạo lead.
-- API chuyển tiếp dữ liệu hợp lệ tới Apps Script giả lập và nhận mã tham chiếu.
+- Luồng chuyển tiếp Apps Script giả lập trả mã tham chiếu.
 
-## Chưa thể xác nhận trong môi trường đóng gói
-- Google Apps Script có quyền ghi vào Sheet thực tế.
-- Telegram bot/chat ID có hợp lệ và nhận thông báo thực tế.
-- DNS/domain, HTTPS, Cloudflare project và biến môi trường của tài khoản người dùng.
-- Khả năng hiển thị trên mọi thiết bị thực tế; cần kiểm tra UAT trên điện thoại.
+**Trạng thái thực thi:** Chưa chạy được `npm run check` trong môi trường hiện tại. Các trường hợp trên đã được bổ sung vào mã test nhưng chưa được xác nhận là PASS bằng một lần chạy Node.js thực tế.
 
-## Giới hạn cần biết
-- Chế độ mặc định là DEMO, không lưu dữ liệu thật cho tới khi cấu hình backend và đặt `DEMO_MODE:false`.
-- Danh sách tỉnh/thành được nhúng để chọn; xã/phường nhập tay để không phụ thuộc dịch vụ địa giới bên thứ ba.
-- Chưa có CRM/admin dashboard, đăng nhập nhân viên, phân quyền, captcha hoặc giới hạn tốc độ phân tán. Không chạy quảng cáo quy mô lớn trước khi bổ sung chống spam và hoàn tất kiểm thử tích hợp.
+## Chưa triển khai / cần làm tiếp
+- Dashboard quản trị owner-only chưa được triển khai. Không tạo dashboard đọc Google Sheets qua endpoint công khai; cần thiết kế API quản trị có xác thực và phân quyền an toàn trước.
+- Chưa kiểm tra tích hợp với Google Sheets và Telegram thật.
+- Chưa kiểm tra DNS/domain, HTTPS và biến môi trường Cloudflare.
+- Cần UAT trên iPhone/Android và kiểm tra toàn bộ hành trình gửi lead.
+- Chưa triển khai production và chưa merge vào main.
+
+## Lưu ý
+Giữ nguyên cấu trúc 18 cột hiện tại của Google Sheets để không làm hỏng dữ liệu cũ. Các trường ward, hamlet, address được ghi rỗng nếu khách không cung cấp.
