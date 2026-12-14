@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check app.js && node --check config.js && node --check functions/api/lead.js && node --test tests/*.test.js"
+    "check": "node --check app.js && node --check admin.js && node --check config.js && node --check functions/api/lead.js && node --check functions/_lib/access.js && node --check functions/api/admin/leads.js && node --check functions/api/admin/update.js && node --test tests/*.test.js"
   }
 }
