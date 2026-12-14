@@ -42,7 +42,12 @@ Bản mobile-first, không có giỏ hàng/thanh toán. Luồng: chọn danh m�
 
 ## 5) Địa chỉ
 
-Tỉnh/thành phố là danh sách chọn sẵn; xã/phường là ô nhập để tránh phụ thuộc một API địa giới bên ngoài có thể thay đổi. Khách nhập tên xã/phường theo địa chỉ hiện hành. Thôn/xóm/khu phố và địa chỉ chi tiết là ô nhập tự do.
+- Tỉnh/thành phố và xã/phường được chọn từ danh mục tĩnh `vietnam-admin-units.json`; danh sách xã/phường tự lọc theo tỉnh/thành đã chọn.
+- Khách chỉ cần chọn tỉnh/thành phố; xã/phường và địa chỉ chi tiết là tùy chọn.
+- Để giao diện gọn hơn, trường thôn/xóm/khu phố đã được bỏ khỏi form; backend vẫn giữ cột dữ liệu cũ và nhận giá trị rỗng.
+- Danh mục gồm 34 tỉnh/thành và 3.321 xã/phường/đặc khu; dữ liệu hành chính tham chiếu theo văn bản có hiệu lực đến 20/09/2026, công bố 02/11/2026.
+- Nguồn dữ liệu: Địa Chỉ Việt (https://diachiviet.com/du-lieu-mo/), giấy phép CC BY 4.0; dữ liệu được đối chiếu với danh mục mã tỉnh/thành do Cổng Thông tin Chính phủ công bố. Mã tỉnh dùng để liên kết danh sách xã, không suy luận cấp tỉnh từ nhãn trong bộ dữ liệu.
+- Cần rà soát/cập nhật tệp JSON khi có nghị quyết hoặc danh mục mã hành chính mới.
 
 ## 6) Kiểm thử
 
