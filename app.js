@@ -439,7 +439,7 @@
     });
   });
 
-  $('#next1').addEventListener('click', () => {
+  const requestedCategory = new URLSearchParams(location.search).get("category") || $("#categoryGrid").dataset.prefillCategory || "";\n  if (requestedCategory && categories[requestedCategory]) {\n    const categoryButton = $("#categoryGrid .category[data-category=\"" + requestedCategory + "\"]");\n    if (categoryButton) { categoryButton.classList.add("selected"); selectedCategory = requestedCategory; $("#next1").disabled = false; }\n  }\n\n  $('#next1').addEventListener('click', () => {
     if (!selectedCategory) return;
 
     renderQuestions();
