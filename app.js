@@ -110,7 +110,7 @@
       return;
     }
 
-    items.slice(0, 80).forEach((item, index) => {
+    items.forEach((item, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'search-option' + (index === activeIndex ? ' active' : '');
