@@ -79,6 +79,8 @@
   let wardItems = [];
   let provinceActiveIndex = -1;
   let wardActiveIndex = -1;
+  let selectedProvince = null;
+  let selectedWard = null;
 
   function normalizeSearch(value) {
     return String(value || '')
@@ -131,6 +133,8 @@
   }
 
   function selectProvince(item) {
+    selectedProvince = item;
+    selectedWard = null;
     provinceSelect.value = item.name;
     closeList(provinceSelect, provinceOptions);
     wardSelect.value = '';
@@ -146,6 +150,7 @@
   }
 
   function selectWard(item) {
+    selectedWard = item;
     wardSelect.value = item.name;
     closeList(wardSelect, wardOptions);
   }
@@ -164,11 +169,13 @@
 
   provinceSelect.addEventListener('focus', () => {
     provinceActiveIndex = -1;
-    renderSearchResults(provinceSelect, provinceOptions, filterItems(provinceItems, provinceSelect.value), provinceActiveIndex, selectProvince, 'Không tìm thấy tỉnh/thành phố.');
+    const query = selectedProvince && provinceSelect.value === selectedProvince.name ? '' : provinceSelect.value;
+    renderSearchResults(provinceSelect, provinceOptions, filterItems(provinceItems, query), provinceActiveIndex, selectProvince, 'Không tìm thấy tỉnh/thành phố.');
   });
   provinceSelect.addEventListener('input', () => {
     provinceActiveIndex = -1;
-    provinceSelect.value = provinceSelect.value;
+    selectedProvince = null;
+    selectedWard = null;
     wardSelect.value = '';
     wardSelect.disabled = true;
     wardSelect.placeholder = 'Chọn tỉnh trước...';
@@ -195,10 +202,12 @@
   wardSelect.addEventListener('focus', () => {
     if (wardSelect.disabled) return;
     wardActiveIndex = -1;
-    renderSearchResults(wardSelect, wardOptions, filterItems(wardItems, wardSelect.value), wardActiveIndex, selectWard, 'Không tìm thấy xã/phường.');
+    const query = selectedWard && wardSelect.value === selectedWard.name ? '' : wardSelect.value;
+    renderSearchResults(wardSelect, wardOptions, filterItems(wardItems, query), wardActiveIndex, selectWard, 'Không tìm thấy xã/phường.');
   });
   wardSelect.addEventListener('input', () => {
     wardActiveIndex = -1;
+    selectedWard = null;
     renderSearchResults(wardSelect, wardOptions, filterItems(wardItems, wardSelect.value), wardActiveIndex, selectWard, 'Không tìm thấy xã/phường.');
   });
   wardSelect.addEventListener('keydown', event => {
@@ -336,8 +345,8 @@
       note: fd.get('note') || '',
       name: String(fd.get('name') || '').trim(),
       phone: String(fd.get('phone') || '').replace(/\D/g, ''),
-      province: fd.get('province') || '',
-      ward: String(fd.get('ward') || '').trim(),
+      province: selectedProvince ? selectedProvince.name : '',
+      ward: selectedWard ? selectedWard.name : '',
       hamlet: '',
       address: String(fd.get('address') || '').trim(),
       consent: fd.get('consent') === 'on',
@@ -361,7 +370,11 @@
     }
 
     if (!data.province) {
-      return 'Vui lòng chọn tỉnh / thành phố.';
+      return 'Vui lòng tìm và chọn tỉnh / thành phố từ danh sách.';
+    }
+
+    if (String(new FormData(form).get('ward') || '').trim() && !data.ward) {
+      return 'Vui lòng chọn xã / phường từ danh sách hoặc xóa nội dung tìm kiếm.';
     }
 
     if (!data.consent) {
