@@ -206,14 +206,6 @@
       return 'Vui lòng chọn tỉnh / thành phố.';
     }
 
-    if (data.ward.length < 2) {
-      return 'Vui lòng nhập xã / phường.';
-    }
-
-    if (data.address.length < 3) {
-      return 'Vui lòng nhập số nhà hoặc địa chỉ chi tiết.';
-    }
-
     if (!data.consent) {
       return 'Bạn cần đồng ý để nhân viên liên hệ tư vấn.';
     }
@@ -314,6 +306,7 @@
     }
 
     const submit = $('#submitBtn');
+    if (submit.disabled) return;
     submit.disabled = true;
     submit.textContent = 'Đang gửi...';
 
