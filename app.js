@@ -345,7 +345,9 @@
       name: String(fd.get('name') || '').trim(),
       phone: String(fd.get('phone') || '').replace(/\D/g, ''),
       province: selectedProvince ? selectedProvince.name : '',
+      province_code: selectedProvince ? String(selectedProvince.code) : '',
       ward: selectedWard ? selectedWard.name : '',
+      ward_code: selectedWard ? String(selectedWard.code) : '',
       hamlet: '',
       address: String(fd.get('address') || '').trim(),
       consent: fd.get('consent') === 'on',
@@ -398,23 +400,23 @@
       };
     }
 
-    if (!cfg.API_ENDPOINT) {
-      throw new Error('Chưa cấu hình API_ENDPOINT.');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    let response;
+    try {
+      response = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+        signal: controller.signal
+      });
+    } catch (cause) {
+      if (cause.name === 'AbortError') throw new Error('Hệ thống phản hồi chậm. Vui lòng kiểm tra kết nối và thử lại.');
+      throw new Error('Không kết nối được máy chủ. Vui lòng thử lại.');
+    } finally {
+      clearTimeout(timeout);
     }
-
-    /*
-     * Gửi text/plain để tránh CORS preflight
-     * khi gọi Google Apps Script từ trình duyệt.
-     */
-    const response = await fetch(cfg.API_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8'
-      },
-      body: JSON.stringify(data)
-    });
-
-    const result = await response.json();
+    const result = await response.json().catch(() => ({}));
 
     if (!response.ok || !result.ok) {
       throw new Error(
@@ -502,12 +504,26 @@
   $('#resetBtn').addEventListener('click', () => {
     form.reset();
     selectedCategory = '';
+    selectedProvince = null;
+    selectedWard = null;
+    provinceActiveIndex = -1;
+    wardActiveIndex = -1;
+    provinceSelect.value = '';
+    wardSelect.value = '';
+    wardSelect.disabled = true;
+    wardSelect.placeholder = 'Chọn tỉnh trước...';
+    closeList(provinceSelect, provinceOptions);
+    closeList(wardSelect, wardOptions);
+    provinceOptions.replaceChildren();
+    wardOptions.replaceChildren();
 
     $$('.category').forEach(b => {
       b.classList.remove('selected');
     });
 
     $('#next1').disabled = true;
+    $('#submitBtn').disabled = false;
+    $('#submitBtn').textContent = 'Gửi yêu cầu tư vấn ✓';
     $('#dynamicQuestions').replaceChildren();
     error('');
     showStep(1);
