@@ -15,7 +15,7 @@ export async function onRequestPost({ request, env }) {
     purpose:String(data.purpose||'').slice(0,80), purchase_time:String(data.purchase_time||'').slice(0,50),
     brand:String(data.brand||'').slice(0,50), priorities:Array.isArray(data.priorities)?data.priorities.slice(0,10).map(x=>String(x).slice(0,50)):[],
     note:String(data.note||'').slice(0,500), name:String(data.name).trim().slice(0,80), phone:String(data.phone).replace(/\D/g,'').slice(0,10),
-    province:String(data.province).slice(0,80), ward:String(data.ward).slice(0,100), hamlet:String(data.hamlet||'').slice(0,120),
+    province:String(data.province).slice(0,80), ward:String(data.ward||'').slice(0,100), hamlet:String(data.hamlet||'').slice(0,120),
     address:String(data.address||'').slice(0,200), consent:true, source:String(data.source||'').slice(0,500),
     utm:data.utm && typeof data.utm==='object' ? data.utm : {}, created_at:new Date().toISOString()
   };
