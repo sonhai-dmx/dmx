@@ -7,7 +7,7 @@
 function doPost(e) {
   try {
     var data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    var required = ['category','name','phone','province','ward','address'];
+    var required = ['category','name','phone','province'];
     required.forEach(function(k){ if (!String(data[k] || '').trim()) throw new Error('Thiếu thông tin bắt buộc.'); });
     if (!/^0\d{9}$/.test(String(data.phone).replace(/\D/g,''))) throw new Error('Số điện thoại không hợp lệ.');
     if (data.consent !== true) throw new Error('Chưa có sự đồng ý liên hệ.');
@@ -18,7 +18,7 @@ function doPost(e) {
     var sheet = ss.getSheetByName('Leads') || ss.insertSheet('Leads');
     if (sheet.getLastRow() === 0) sheet.appendRow(['Mã yêu cầu','Thời gian','Danh mục','Nhu cầu chi tiết','Ngân sách','Mục đích','Thời gian mua','Thương hiệu','Ưu tiên','Họ tên','Điện thoại','Tỉnh/thành','Xã/phường','Thôn/xóm','Địa chỉ','Ghi chú','Nguồn','UTM']);
     var reference = 'DMX-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss') + '-' + Math.floor(100 + Math.random()*900);
-    var row = [reference,new Date(),data.category_label||data.category,JSON.stringify(data.specs||{}),data.budget||'',data.purpose||'',data.purchase_time||'',data.brand||'',(data.priorities||[]).join(', '),data.name,data.phone,data.province,data.ward,data.hamlet||'',data.address,data.note||'',data.source||'',JSON.stringify(data.utm||{})];
+    var row = [reference,new Date(),data.category_label||data.category,JSON.stringify(data.specs||{}),data.budget||'',data.purpose||'',data.purchase_time||'',data.brand||'',(data.priorities||[]).join(', '),data.name,data.phone,data.province,data.ward||'',data.hamlet||'',data.address||'',data.note||'',data.source||'',JSON.stringify(data.utm||{})];
     sheet.appendRow(row);
     sendTelegram_(props, reference, data);
     return output_({ok:true,reference:reference});
