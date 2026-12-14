@@ -17,7 +17,7 @@ test('every commune/ward maps to a known province code', () => {
 test('commune/ward codes are unique and preserved as strings', () => {
   const codes = directory.wards.map(item => item.code);
   assert.equal(new Set(codes).size, codes.length);
-  assert.ok(codes.every(code => typeof code === 'string' && /^\\d{5}$/.test(code)));
+  assert.ok(codes.every(code => typeof code === 'string' && code.length === 5 && /^[0-9]{5}$/.test(code)));
 });
 
 test('Hanoi includes current ward names', () => {
