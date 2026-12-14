@@ -42,7 +42,9 @@ Bản mobile-first, không có giỏ hàng/thanh toán. Luồng: chọn danh m�
 
 ## 5) Địa chỉ
 
-- Tỉnh/thành phố và xã/phường được chọn từ danh mục tĩnh `vietnam-admin-units.json`; danh sách xã/phường tự lọc theo tỉnh/thành đã chọn.
+- Tỉnh/thành phố và xã/phường có ô tìm kiếm riêng, hỗ trợ tìm không dấu (ví dụ `ba dinh` tìm được `Phường Ba Đình`); kết quả chọn bằng cách chạm/click hoặc dùng phím mũi tên + Enter.
+- Danh sách tỉnh/thành được tìm trên toàn quốc; danh sách xã/phường chỉ hiển thị sau khi chọn tỉnh và tự lọc theo tỉnh/thành đã chọn.
+- Dữ liệu lựa chọn phải được chọn từ kết quả hợp lệ, không chấp nhận chuỗi tìm kiếm chưa chọn.
 - Khách chỉ cần chọn tỉnh/thành phố; xã/phường và địa chỉ chi tiết là tùy chọn.
 - Để giao diện gọn hơn, trường thôn/xóm/khu phố đã được bỏ khỏi form; backend vẫn giữ cột dữ liệu cũ và nhận giá trị rỗng.
 - Danh mục gồm 34 tỉnh/thành và 3.321 xã/phường/đặc khu; dữ liệu hành chính tham chiếu theo văn bản có hiệu lực đến 20/09/2026, công bố 02/11/2026.
