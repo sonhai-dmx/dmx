@@ -5,7 +5,7 @@ Bản mobile-first, không có giỏ hàng/thanh toán. Luồng: chọn danh m�
 ## 1) Chạy thử trên máy tính
 
 - Mở `index.html` trực tiếp hoặc chạy một web server tĩnh (khuyến nghị).
-- Mặc định `config.js` đặt `DEMO_MODE: true`. Form chỉ kiểm tra dữ liệu và hiển thị mã DEMO; **không gửi/lưu dữ liệu thật**.
+- `config.js` dùng API cùng origin `/api/lead`. Khi chạy local không có Pages Functions, cần dùng Cloudflare Pages dev hoặc đặt `DEMO_MODE: true` để chỉ kiểm tra giao diện.
 - Muốn kiểm tra backend: cài Node.js 20+, mở Terminal tại thư mục này, chạy `npm run check`.
 
 ## 2) Tạo Google Sheet
@@ -27,10 +27,10 @@ Bản mobile-first, không có giỏ hàng/thanh toán. Luồng: chọn danh m�
 1. Đăng nhập https://dash.cloudflare.com/.
 2. Workers & Pages → Create → Pages → Direct Upload (hoặc kết nối Git repository).
 3. Tải lên toàn bộ nội dung thư mục này. Giữ nguyên thư mục `functions/api/lead.js` để Cloudflare nhận diện Pages Function. Nếu Direct Upload không nhận Functions từ ZIP trong giao diện của bạn, kết nối Git repository để deploy project có thư mục `functions/`.
-4. Vào Pages project → Settings → Variables and Secrets → Production, thêm biến `GOOGLE_SCRIPT_URL` với URL `/exec` của Apps Script.
+4. Vào Pages project → Settings → Variables and Secrets → Preview, thêm `GOOGLE_SCRIPT_URL` trỏ tới Apps Script STAGING dùng một Google Sheet kiểm thử riêng. Không trỏ Preview vào Sheet khách hàng thật.
 5. Deploy lại.
-6. Sửa `config.js`: đặt `DEMO_MODE: false`. Commit/publish lại.
-7. Mở `https://TEN-DU-AN.pages.dev`, gửi thử form và kiểm tra Google Sheets + Telegram.
+6. Với Production, chỉ cấu hình `GOOGLE_SCRIPT_URL` trong môi trường Production sau khi duyệt và kiểm thử; không cần đưa URL Apps Script vào frontend.
+7. Kiểm thử Preview bằng dữ liệu giả trên Sheet staging. Không dùng thông tin khách hàng thật.
 
 **Quan trọng:** Không đưa `GOOGLE_SCRIPT_URL` bí mật (URL này cũng không phải khóa xác thực) hay Telegram token vào `config.js`. Telegram token chỉ lưu trong Script Properties. Apps Script web app phải cho phép Cloudflare gọi; chỉ cấp quyền truy cập cần thiết.
 
@@ -69,7 +69,7 @@ Nhánh triển khai: `feature/dmx-balanced-v2`. Cloudflare Pages tạo Preview t
 - `CF_ACCESS_TEAM_DOMAIN`: tên miền team Cloudflare Access, ví dụ `ten-team.cloudflareaccess.com`.
 - `CF_ACCESS_AUD`: Application Audience (AUD) Tag của ứng dụng Access bảo vệ DMX Admin.
 - `DMX_ADMIN_EMAILS`: danh sách email chủ sở hữu được phép, phân cách bằng dấu phẩy.
-- Tuỳ chọn `DMX_RATE_LIMITER`: Cloudflare Rate Limiting binding; nếu cấu hình, API lead sẽ dùng binding để hạn chế gửi liên tục.
+- Tuỳ chọn `DMX_RATE_LIMITER`: Cloudflare Rate Limiting binding; nếu cấu hình, API lead sẽ dùng binding. Nếu chưa có binding, hãy tạo WAF Rate Limiting Rule trên Cloudflare cho đường dẫn `/api/lead` trước khi mở form công khai.
 
 ### Bật dashboard owner-only
 
@@ -84,4 +84,4 @@ Các endpoint quản trị tự xác minh chữ ký JWT Cloudflare Access, audie
 
 ### Luồng gửi lead
 
-Trình duyệt chỉ gọi `/api/lead`; Cloudflare Pages Function xác thực, giới hạn payload và chuyển tiếp tới Apps Script. Không gọi Apps Script trực tiếp từ trình duyệt. Dữ liệu mã tỉnh/xã được lưu bổ sung ở các cột mới, không thay đổi 18 cột cũ.
+Trình duyệt chỉ gọi `/api/lead`; Cloudflare Pages Function xác thực, giới hạn payload và chuyển tiếp tới Apps Script. Không gọi Apps Script trực tiếp từ trình duyệt. Dữ liệu mã tỉnh/xã được lưu bổ sung ở cột 19–20, giữ nguyên 18 cột cũ. Preview bắt buộc dùng Sheet staging; không dùng endpoint Production.
