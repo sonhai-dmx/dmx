@@ -69,26 +69,84 @@
   let selectedCategory = '';
   let currentStep = 1;
 
-  const provinceList = [
-    'An Giang', 'Bắc Ninh', 'Cà Mau', 'Cao Bằng',
-    'Đắk Lắk', 'Điện Biên', 'Đồng Nai', 'Đồng Tháp',
-    'Gia Lai', 'Hà Nội', 'Hà Tĩnh', 'Hải Phòng',
-    'Hưng Yên', 'Khánh Hòa', 'Lai Châu', 'Lâm Đồng',
-    'Lạng Sơn', 'Lào Cai', 'Nghệ An', 'Ninh Bình',
-    'Phú Thọ', 'Quảng Ngãi', 'Quảng Ninh', 'Quảng Trị',
-    'Sơn La', 'Tây Ninh', 'Thái Nguyên', 'Thanh Hóa',
-    'Thành phố Cần Thơ', 'Thành phố Đà Nẵng',
-    'Thành phố Huế', 'Thành phố Hồ Chí Minh',
-    'Tuyên Quang', 'Vĩnh Long'
-  ];
-
   const provinceSelect = $('#province');
+  const wardSelect = $('#ward');
+  const wardsByProvince = new Map();
+  let addressDirectory = null;
 
-  provinceList.sort((a, b) => a.localeCompare(b, 'vi')).forEach(p => {
-    const o = document.createElement('option');
-    o.value = p;
-    o.textContent = p;
-    provinceSelect.append(o);
+  provinceSelect.disabled = true;
+  wardSelect.disabled = true;
+
+  function resetWardOptions(message) {
+    wardSelect.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = message;
+    wardSelect.append(placeholder);
+    wardSelect.value = '';
+  }
+
+  fetch('vietnam-admin-units.json', { cache: 'force-cache' })
+    .then(response => {
+      if (!response.ok) throw new Error('Không tải được danh mục địa chỉ.');
+      return response.json();
+    })
+    .then(directory => {
+      if (!Array.isArray(directory.provinces) || !Array.isArray(directory.wards)) {
+        throw new Error('Danh mục địa chỉ không đúng định dạng.');
+      }
+
+      addressDirectory = directory;
+      directory.wards.forEach(item => {
+        if (!wardsByProvince.has(item.provinceCode)) wardsByProvince.set(item.provinceCode, []);
+        wardsByProvince.get(item.provinceCode).push(item);
+      });
+
+      directory.provinces
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+        .forEach(item => {
+          const option = document.createElement('option');
+          option.value = item.name;
+          option.textContent = item.name;
+          option.dataset.code = item.code;
+          provinceSelect.append(option);
+        });
+
+      provinceSelect.disabled = false;
+      resetWardOptions('Chọn xã/phường (không bắt buộc)');
+    })
+    .catch(() => {
+      resetWardOptions('Danh mục địa chỉ chưa tải được');
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = 'Vui lòng tải lại trang';
+      wardSelect.append(option);
+    });
+
+  provinceSelect.addEventListener('change', () => {
+    const selected = provinceSelect.selectedOptions[0];
+    const provinceCode = selected && selected.dataset.code;
+    resetWardOptions(provinceCode ? 'Chọn xã/phường (không bắt buộc)' : 'Chọn tỉnh/thành phố trước');
+
+    if (!provinceCode || !addressDirectory) {
+      wardSelect.disabled = true;
+      return;
+    }
+
+    const options = (wardsByProvince.get(provinceCode) || [])
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+
+    options.forEach(item => {
+      const option = document.createElement('option');
+      option.value = item.name;
+      option.textContent = item.name;
+      option.dataset.code = item.code;
+      wardSelect.append(option);
+    });
+
+    wardSelect.disabled = false;
   });
 
   function renderQuestions() {
@@ -180,7 +238,7 @@
       phone: String(fd.get('phone') || '').replace(/\D/g, ''),
       province: fd.get('province') || '',
       ward: String(fd.get('ward') || '').trim(),
-      hamlet: String(fd.get('hamlet') || '').trim(),
+      hamlet: '',
       address: String(fd.get('address') || '').trim(),
       consent: fd.get('consent') === 'on',
       website: fd.get('website') || '',
