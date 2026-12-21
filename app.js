@@ -259,10 +259,12 @@
 
   function showStep(step) {
     if (step === 4) {
-      $('#leadForm').querySelectorAll('.simple-section, .simple-consent, .simple-submit, .simple-privacy').forEach(el => el.hidden = true);
+      $('#leadForm').querySelectorAll('.simple-section, .simple-consent, .simple-privacy').forEach(el => el.hidden = true);
+      $('#submitBtn').hidden = true;
       $('#successPanel').hidden = false;
     } else {
-      $('#leadForm').querySelectorAll('.simple-section, .simple-consent, .simple-submit, .simple-privacy').forEach(el => el.hidden = false);
+      $('#leadForm').querySelectorAll('.simple-section, .simple-consent, .simple-privacy').forEach(el => el.hidden = false);
+      $('#submitBtn').hidden = false;
       $('#successPanel').hidden = true;
     }
     $('#consult').scrollIntoView({ behavior: 'smooth', block: 'start' });
