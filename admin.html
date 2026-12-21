@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0876c9">
+  <title>DMX – Quản lý khách hàng</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+<header class="site-header"><a class="brand" href="/" aria-label="DMX trang chủ"><span class="brand-mark">D</span><span>DMX <small>QUẢN LÝ KHÁCH HÀNG</small></span></a><a class="hotline" href="/">Về website ↗</a></header>
+<main class="admin-wrap">
+  <div class="admin-heading"><div><span class="eyebrow">OWNER WORKSPACE</span><h1>Khách hàng tư vấn</h1><p>Chỉ tài khoản chủ sở hữu được cấp quyền mới xem được dữ liệu.</p></div><button id="refreshBtn" class="btn primary">↻ Làm mới</button></div>
+  <div id="adminMessage" class="admin-message" role="status" aria-live="polite">Đang tải dữ liệu...</div>
+  <section class="admin-stats" id="stats"></section>
+  <section class="admin-panel">
+    <div class="admin-toolbar"><input id="searchInput" type="search" placeholder="Tìm tên, số điện thoại, mã yêu cầu..."><select id="statusFilter"><option value="">Tất cả trạng thái</option><option>Mới</option><option>Đã liên hệ</option><option>Đang tư vấn</option><option>Đã mua</option><option>Không thành công</option></select></div>
+    <div class="table-scroll"><table class="leads-table"><thead><tr><th>Khách hàng</th><th>Sản phẩm</th><th>Địa chỉ</th><th>Ngày nhận</th><th>Trạng thái</th><th></th></tr></thead><tbody id="leadRows"><tr><td colspan="6">Đang tải...</td></tr></tbody></table></div>
+  </section>
+  <p class="admin-footnote">Bản Preview. Không thay đổi trạng thái dữ liệu thật trừ khi bạn lưu cập nhật.</p>
+</main>
+<dialog id="leadDialog" class="lead-dialog">
+  <form method="dialog" class="dialog-top"><div><span class="eyebrow">CHI TIẾT KHÁCH HÀNG</span><h2 id="detailName">Khách hàng</h2></div><button class="dialog-close" aria-label="Đóng">×</button></form>
+  <div id="detailMeta" class="detail-meta"></div>
+  <form id="editLeadForm">
+    <input type="hidden" name="reference">
+    <label>Trạng thái<select name="status"><option>Mới</option><option>Đã liên hệ</option><option>Đang tư vấn</option><option>Đã mua</option><option>Không thành công</option></select></label>
+    <label>Ngày hẹn gọi lại<input type="date" name="follow_up"></label>
+    <label>Ghi chú nội bộ<textarea name="internal_note" rows="4" maxlength="1000" placeholder="Ghi chú chăm sóc khách hàng..."></textarea></label>
+    <div class="dialog-actions"><button type="button" class="btn secondary" id="cancelEdit">Đóng</button><button type="submit" class="btn primary" id="saveLeadBtn">Lưu cập nhật</button></div>
+  </form>
+</dialog>
+<script src="admin.js"></script>
+</body></html>
