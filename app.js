@@ -257,65 +257,15 @@
       wardSelect.placeholder = 'Vui lòng tải lại trang';
     });
 
-  function renderQuestions() {
-    const target = $('#dynamicQuestions');
-    target.replaceChildren();
-
-    const config = categories[selectedCategory];
-
-    const title = document.createElement('div');
-    title.className = 'selected-summary';
-    title.innerHTML = `<b>Danh mục đã chọn: ${config.label}</b>`;
-    target.append(title);
-
-    const grid = document.createElement('div');
-    grid.className = 'question-grid';
-
-    config.fields.forEach(([name, label, options]) => {
-      const wrap = document.createElement('label');
-      wrap.textContent = label;
-
-      const select = document.createElement('select');
-      select.name = `spec_${name}`;
-
-      const placeholder = document.createElement('option');
-      placeholder.value = '';
-      placeholder.textContent = 'Chọn phương án';
-      select.append(placeholder);
-
-      options.forEach(v => {
-        const o = document.createElement('option');
-        o.value = v;
-        o.textContent = v;
-        select.append(o);
-      });
-
-      wrap.append(select);
-      grid.append(wrap);
-    });
-
-    target.append(grid);
-  }
-
   function showStep(step) {
-    currentStep = step;
-
-    $$('.step').forEach(el => {
-      el.classList.toggle('active', Number(el.dataset.step) === step);
-    });
-
-    $('#stepLabel').textContent =
-      step === 4 ? 'Hoàn tất' : `Bước ${step}/3`;
-
-    $('#progressBar').style.width =
-      step === 4 ? '100%' : `${step / 3 * 100}%`;
-
-    if (step !== 4) {
-      $('#consult').scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
+    if (step === 4) {
+      $('#leadForm').querySelectorAll('.simple-section, .simple-consent, .simple-submit, .simple-privacy').forEach(el => el.hidden = true);
+      $('#successPanel').hidden = false;
+    } else {
+      $('#leadForm').querySelectorAll('.simple-section, .simple-consent, .simple-submit, .simple-privacy').forEach(el => el.hidden = false);
+      $('#successPanel').hidden = true;
     }
+    $('#consult').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function error(message) {
@@ -335,13 +285,8 @@
     return {
       category: selectedCategory,
       category_label: categories[selectedCategory].label,
-      specs,
-      budget: fd.get('budget') || '',
-      purpose: fd.get('purpose') || '',
-      purchase_time: fd.get('purchase_time') || '',
-      brand: fd.get('brand') || '',
-      priorities: fd.getAll('priorities'),
-      note: fd.get('note') || '',
+      specs: {},
+      budget: '', purpose: '', purchase_time: '', brand: '', priorities: [], note: '',
       name: String(fd.get('name') || '').trim(),
       phone: String(fd.get('phone') || '').replace(/\D/g, ''),
       province: selectedProvince ? selectedProvince.name : '',
@@ -438,22 +383,6 @@
       $('#next1').disabled = false;
     });
   });
-  $('#next1').addEventListener('click', () => {
-    if (!selectedCategory) return;
-
-    renderQuestions();
-    showStep(2);
-  });
-
-  $('#next2').addEventListener('click', () => {
-    showStep(3);
-  });
-
-  $$('[data-back]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      showStep(Math.max(1, currentStep - 1));
-    });
-  });
 
   $('[name="phone"]').addEventListener('input', e => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
@@ -520,10 +449,8 @@
       b.classList.remove('selected');
     });
 
-    $('#next1').disabled = true;
     $('#submitBtn').disabled = false;
     $('#submitBtn').textContent = 'Gửi yêu cầu tư vấn ✓';
-    $('#dynamicQuestions').replaceChildren();
     error('');
     showStep(1);
   });
